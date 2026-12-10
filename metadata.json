@@ -1,0 +1,6 @@
+{
+  "name": "Coaching Pro AI Parent Portal",
+  "description": "Mobile-first Parent Portal for student profile, real-time fee ledger, UPI QR payment, exam results, and offline Hindi/English voice assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

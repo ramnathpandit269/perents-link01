@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="hi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Coaching Pro AI Parent Portal</title>
+  <meta name="description" content="Mobile-first Parent Portal for student profile, real-time fee ledger, UPI QR payment, exam results, and offline Hindi/English voice assistant." />
+  <meta property="og:title" content="Coaching Pro AI Parent Portal" />
+  <meta property="og:description" content="Mobile-first Parent Portal for student profile, real-time fee ledger, UPI QR payment, exam results, and offline Hindi/English voice assistant." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0F2A6B" />
+
+  <!-- Crisp Bilingual Typography: Plus Jakarta Sans + Noto Sans Devanagari + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            royal: {
+              50: '#EEF3FF',
+              100: '#DAE5FF',
+              200: '#BDCFFF',
+              500: '#254EDB',
+              700: '#1E3A8A',
+              800: '#152E72',
+              900: '#0F2A6B',
+              950: '#08183F',
+            },
+            gold: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .pb-safe {
+      padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    }
+    @keyframes voiceBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .voice-bar {
+      transform-origin: center;
+      animation: voiceBar 0.75s ease-in-out infinite;
+    }
+    .voice-bar:nth-child(2) { animation-delay: 0.14s; }
+    .voice-bar:nth-child(3) { animation-delay: 0.28s; }
+    .voice-bar:nth-child(4) { animation-delay: 0.1s; }
+    @media (prefers-reduced-motion: reduce) {
+      .voice-bar { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F6F8FC] text-slate-900 dark:bg-[#070E1E] dark:text-slate-100 transition-colors duration-200 selection:bg-gold-500/25">
+
+  <!-- Main Header: ONLY Coaching Logo & Coaching Name + Compact Utility Toggles -->
+  <header class="sticky top-0 z-30 bg-[#0F2A6B] dark:bg-[#0B1E4D] text-white border-b border-gold-500/30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Strictly ONLY Coaching Logo & Coaching Name (Zero teacher info) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoWrap" class="w-10 h-10 rounded-xl bg-white/10 border border-gold-400/40 flex items-center justify-center overflow-hidden shrink-0">
+          <img id="headerLogoImg" src="" alt="Coaching Logo" referrerpolicy="no-referrer" class="w-full h-full object-contain p-1 hidden" />
+          <svg id="headerLogoFallback" class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </div>
+        <h1 id="headerCoachingName" class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+          Coaching Pro AI
+        </h1>
+      </div>
+
+      <!-- Language & Theme Toggles -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnLangToggle" type="button"
+          class="min-h-[40px] px-3 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+          aria-label="Toggle Language">
+          हिंदी / EN
+        </button>
+        <button id="btnThemeToggle" type="button"
+          class="min-h-[40px] min-w-[40px] rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-gold-400 flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+          aria-label="Toggle Dark or Light Theme">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="iconSun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="iconMoon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-32">
+
+    <!-- Loading Overlay View -->
+    <section id="viewLoading" class="hidden py-16 text-center" aria-live="polite">
+      <div class="inline-flex flex-col items-center gap-4">
+        <div class="w-11 h-11 rounded-full border-[3px] border-royal-700/20 border-t-gold-500 animate-spin"></div>
+        <p id="loadingText" class="text-sm font-medium text-slate-600 dark:text-slate-300"></p>
+      </div>
+    </section>
+
+    <!-- Live Login Verification View -->
+    <section id="viewLogin" class="hidden max-w-lg mx-auto py-4 sm:py-8">
+      <div class="bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0F2A6B] to-[#1E3A8A] px-6 py-6 text-white">
+          <p id="loginKicker" class="text-xs font-medium text-gold-400 mb-1"></p>
+          <h2 id="loginTitle" class="text-xl font-bold tracking-tight"></h2>
+          <p id="loginSubtitle" class="text-sm text-blue-100/90 mt-1.5 leading-relaxed"></p>
+        </div>
+
+        <form id="liveLoginForm" class="p-6 space-y-5" novalidate>
+          <div>
+            <label for="inputStudentCode" id="labelStudentCode" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"></label>
+            <input id="inputStudentCode" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="64"
+              class="w-full min-h-[48px] px-4 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-royal-700 dark:focus:ring-gold-500 focus:border-transparent" />
+            <p id="hintStudentCode" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5"></p>
+          </div>
+
+          <div>
+            <label for="inputMobilePin" id="labelMobilePin" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"></label>
+            <input id="inputMobilePin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code"
+              class="w-full min-h-[48px] px-4 rounded-xl bg-slate-50 dark:bg-[#081226] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-lg tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-royal-700 dark:focus:ring-gold-500 focus:border-transparent" />
+            <p id="hintMobilePin" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5"></p>
+          </div>
+
+          <!-- Inline Login Error Box -->
+          <div id="loginErrorBox" class="hidden rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 px-4 py-3 text-sm text-red-700 dark:text-red-300" role="alert"></div>
+
+          <button id="btnVerifyLogin" type="submit"
+            class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#0F2A6B] hover:bg-[#1E3A8A] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500">
+            <span id="btnVerifyLoginText"></span>
+            <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+          </button>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+            <span id="loginPrivacyNote"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Live Verified Parent Portal Dashboard -->
+    <section id="viewDashboard" class="hidden space-y-5">
+
+      <!-- Student Summary Banner (Text-only, zero student photo) -->
+      <div class="bg-gradient-to-br from-[#0F2A6B] via-[#16337C] to-[#1E3A8A] dark:from-[#0E245B] dark:to-[#182F6E] rounded-2xl p-5 sm:p-6 text-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="min-w-0">
+            <p id="heroGreeting" class="text-xs font-medium text-gold-400"></p>
+            <h2 id="heroStudentName" class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5 truncate"></h2>
+            <p id="heroStudentMeta" class="text-sm text-blue-100/90 mt-1.5 tabular-nums"></p>
+          </div>
+          <div class="flex items-center sm:flex-col sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/15 shrink-0">
+            <div class="sm:text-right">
+              <span id="heroDueCaption" class="block text-xs text-blue-100/80"></span>
+              <div id="heroDueValue" class="text-xl sm:text-2xl font-bold font-mono tabular-nums"></div>
+            </div>
+            <button id="btnLogout" type="button"
+              class="min-h-[36px] px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-blue-100 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Separate Tab Navigation Buttons -->
+      <nav aria-label="Parent Portal Sections" class="grid grid-cols-3 gap-2 sm:gap-3" role="tablist">
+        <button id="tabBtnProfile" type="button" role="tab" aria-selected="true" aria-controls="panelProfile" data-tab="profile"
+          class="tab-btn min-h-[52px] px-2.5 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="tabLabelProfile" class="truncate"></span>
+        </button>
+
+        <button id="tabBtnFees" type="button" role="tab" aria-selected="false" aria-controls="panelFees" data-tab="fees"
+          class="tab-btn min-h-[52px] px-2.5 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <path d="M2 10h20"></path>
+          </svg>
+          <span id="tabLabelFees" class="truncate"></span>
+        </button>
+
+        <button id="tabBtnExams" type="button" role="tab" aria-selected="false" aria-controls="panelExams" data-tab="exams"
+          class="tab-btn min-h-[52px] px-2.5 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span id="tabLabelExams" class="truncate"></span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: Profile & Joining -->
+      <div id="panelProfile" role="tabpanel" aria-labelledby="tabBtnProfile" class="tab-panel">
+        <div class="bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <h3 id="profileSectionTitle" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+              <p id="profileSectionSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <span id="profileActiveText" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400"></span>
+          </div>
+
+          <dl id="profileDetailsGrid" class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 divide-slate-100 dark:divide-slate-800">
+            <!-- Populated dynamically via safe DOM methods -->
+          </dl>
+        </div>
+      </div>
+
+      <!-- TAB 2: Fees & QR Pay -->
+      <div id="panelFees" role="tabpanel" aria-labelledby="tabBtnFees" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Column: Real-Time Due Balance, Breakdown & Ledger -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Real-time Total Due Balance Card (Red Alert if > 0, Emerald Paid if 0) -->
+            <div id="dueStatusCard" class="rounded-2xl p-5 sm:p-6 border transition-colors">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p id="dueStatusLabel" class="text-xs font-semibold tracking-wide"></p>
+                  <p id="dueStatusAmount" class="text-3xl sm:text-4xl font-extrabold font-mono tabular-nums mt-1.5"></p>
+                  <p id="dueStatusHint" class="text-xs sm:text-sm mt-2 leading-relaxed"></p>
+                </div>
+                <div id="dueStatusIconWrap" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"></div>
+              </div>
+            </div>
+
+            <!-- Financial Breakdown -->
+            <div class="bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+                <h3 id="breakdownTitle" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+                <p id="breakdownSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+              </div>
+              <div id="financialBreakdownList" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Chronological Fee & Receipt History -->
+            <div class="bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <h3 id="historyTitle" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+                  <p id="historySubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                </div>
+                <span id="historyCountLabel" class="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400"></span>
+              </div>
+              <div id="feeHistoryList" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Direct QR Payment Section -->
+          <div class="lg:col-span-5 lg:sticky lg:top-20">
+            <div class="bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div class="bg-[#0F2A6B] dark:bg-[#142D6B] px-5 py-4 text-white">
+                <h3 id="qrSectionTitle" class="text-base font-bold"></h3>
+                <p id="qrSectionSub" class="text-xs text-blue-100/85 mt-0.5"></p>
+              </div>
+
+              <div class="p-5 flex flex-col items-center text-center">
+                <!-- Crisp White Frame for Reliable QR Scanning in Light & Dark Modes -->
+                <div id="qrImageFrame" class="w-56 h-56 sm:w-60 sm:h-60 rounded-2xl bg-white p-3.5 border border-slate-200 shadow-sm flex items-center justify-center">
+                  <img id="paymentQrImg" src="" alt="Coaching Payment QR Code" referrerpolicy="no-referrer" class="w-full h-full object-contain hidden" />
+                  <div id="paymentQrFallback" class="hidden flex-col items-center justify-center text-slate-500 gap-2 p-3">
+                    <svg class="w-10 h-10 text-royal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="3" width="7" height="7"></rect>
+                      <rect x="3" y="14" width="7" height="7"></rect>
+                      <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h6"></path>
+                    </svg>
+                    <span id="qrFallbackText" class="text-xs font-medium text-slate-600"></span>
+                  </div>
+                </div>
+
+                <p id="qrPayeeName" class="text-sm font-bold text-slate-900 dark:text-white mt-4"></p>
+                <p id="qrInstruction" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 max-w-xs leading-relaxed"></p>
+
+                <div class="w-full mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+                  <button id="btnZoomQr" type="button"
+                    class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-royal-50 dark:bg-royal-900/50 hover:bg-royal-100 dark:hover:bg-royal-900 text-royal-900 dark:text-gold-400 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                      <line x1="11" y1="8" x2="11" y2="14"></line>
+                      <line x1="8" y1="11" x2="14" y2="11"></line>
+                    </svg>
+                    <span id="btnZoomQrText"></span>
+                  </button>
+                  <p id="qrAfterPayNote" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB 3: Exam Results -->
+      <div id="panelExams" role="tabpanel" aria-labelledby="tabBtnExams" class="tab-panel hidden space-y-5">
+        <!-- Exam Summary Counter Bar -->
+        <div class="bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 id="examsSectionTitle" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+            <p id="examsSectionSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="text-right">
+              <p id="examsCountLabel" class="text-xs text-slate-500 dark:text-slate-400"></p>
+              <p id="examsCountValue" class="text-2xl font-extrabold font-mono tabular-nums text-royal-900 dark:text-gold-400"></p>
+            </div>
+            <div class="h-9 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></div>
+            <div class="text-right">
+              <p id="examsAvgLabel" class="text-xs text-slate-500 dark:text-slate-400"></p>
+              <p id="examsAvgValue" class="text-2xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject-wise Exam Cards Grid -->
+        <div id="examsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- QR Fullscreen Zoom Modal -->
+  <div id="qrZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="bg-white dark:bg-[#0F1B33] rounded-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-700 shadow-xl text-center">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h4 id="qrModalTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate"></h4>
+        <button id="btnCloseQrModal" type="button" class="min-h-[40px] min-w-[40px] rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300" aria-label="Close">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 inline-block">
+        <img id="qrModalImg" src="" alt="Payment QR Code" referrerpolicy="no-referrer" class="w-64 h-64 object-contain" />
+      </div>
+      <p id="qrModalNote" class="text-xs text-slate-600 dark:text-slate-300 mt-3"></p>
+    </div>
+  </div>
+
+  <!-- Floating Offline AI Voice Assistant Card (Opens above FAB) -->
+  <aside id="voiceAssistantCard"
+    class="fixed right-4 bottom-36 sm:bottom-36 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-[#0F2A6B] dark:bg-[#0D2154] text-white border border-gold-400/50 shadow-2xl overflow-hidden hidden transition-all"
+    role="dialog" aria-label="AI Voice Assistant">
+    <div class="px-4 py-3.5 bg-[#08183F]/75 border-b border-white/10 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-gold-500/20 border border-gold-400/60 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h4 id="voiceCardTitle" class="text-sm font-bold text-white truncate"></h4>
+          <p id="voiceCardStatus" class="text-[11px] text-gold-400 truncate"></p>
+        </div>
+      </div>
+
+      <!-- Live Speaking Wave (visible strictly while audio is actually playing) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="voiceWaveIndicator" class="hidden items-center gap-0.5 h-5" aria-hidden="true">
+          <span class="voice-bar w-1 h-4 rounded-full bg-gold-400"></span>
+          <span class="voice-bar w-1 h-5 rounded-full bg-gold-400"></span>
+          <span class="voice-bar w-1 h-3.5 rounded-full bg-gold-400"></span>
+          <span class="voice-bar w-1 h-4.5 rounded-full bg-gold-400"></span>
+        </div>
+        <button id="btnCloseVoiceCard" type="button"
+          class="min-h-[36px] min-w-[36px] rounded-lg hover:bg-white/10 flex items-center justify-center text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+          aria-label="Close Assistant">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 space-y-4">
+      <p id="voiceSummaryText" class="text-sm leading-relaxed text-blue-50 max-h-48 overflow-y-auto pr-1"></p>
+
+      <div id="voiceUnsupportedMsg" class="hidden text-xs text-amber-300 bg-amber-950/50 border border-amber-500/30 rounded-lg px-3 py-2"></div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="btnVoicePlay" type="button"
+          class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-[0.98] text-[#08183F] font-bold text-sm transition-all flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span id="btnVoicePlayText"></span>
+        </button>
+
+        <button id="btnVoiceStop" type="button"
+          class="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
+          </svg>
+          <span id="btnVoiceStopText"></span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Circular Offline AI Voice Assistant Button -->
+  <button id="btnVoiceFab" type="button"
+    class="fixed right-4 bottom-20 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-[#0F2A6B] to-[#1E3A8A] text-gold-400 border-2 border-gold-400 shadow-lg shadow-royal-950/40 hover:scale-105 active:scale-95 transition-transform flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#070E1E]"
+    aria-label="Open AI Voice Assistant" aria-expanded="false">
+    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+      <line x1="12" y1="19" x2="12" y2="22"></line>
+    </svg>
+  </button>
+
+  <!-- Sticky Bottom Contact Action Bar (Auto-hides empty/null contact links from coaching_settings) -->
+  <footer id="stickyContactBar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#0B162C]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe">
+    <div id="contactBarGrid" class="max-w-5xl mx-auto px-3 pt-2 grid grid-cols-3 gap-2">
+      <a id="linkWhatsApp" href="#" target="_blank" rel="noopener noreferrer"
+        class="hidden min-h-[44px] px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm transition-all items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        <span id="contactWhatsAppText" class="truncate"></span>
+      </a>
+
+      <a id="linkCall" href="#"
+        class="hidden min-h-[44px] px-2 rounded-xl bg-[#0F2A6B] hover:bg-[#1E3A8A] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm transition-all items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+        <svg class="w-4 h-4 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span id="contactCallText" class="truncate"></span>
+      </a>
+
+      <a id="linkGroup" href="#" target="_blank" rel="noopener noreferrer"
+        class="hidden min-h-[44px] px-2 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-[0.98] text-[#08183F] font-bold text-xs sm:text-sm transition-all items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal-700">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span id="contactGroupText" class="truncate"></span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // LIVE SUPABASE CONFIGURATION
+      // =========================================================================
+      const SUPABASE_URL = "https://gnqkdjtjgbgrtbdtxwhu.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_p9xpBLHCElt0OIEIBhwK9g_lJAmmMWw";
+
+      // =========================================================================
+      // BILINGUAL DICTIONARY (HINDI / ENGLISH)
+      // =========================================================================
+      const I18N = {
+        hi: {
+          loadingData: "छात्र विवरण सुरक्षित रूप से लोड हो रहा है...",
+          loginKicker: "अभिभावक सत्यापन",
+          loginTitle: "छात्र पोर्टल में लॉगिन करें",
+          loginSubtitle: "कृपया कोचिंग द्वारा दिया गया 32-अक्षर का छात्र कोड और पंजीकृत मोबाइल नंबर के अंतिम 4 अंक दर्ज करें।",
+          labelStudentCode: "छात्र कोड (Student Code)",
+          placeholderCode: "उदा. 8f4a2c91b7e30d65...",
+          hintStudentCode: "यह यूनिक कोड आपके WhatsApp लिंक या रसीद पर उपलब्ध होता है।",
+          labelMobilePin: "पंजीकृत मोबाइल के अंतिम 4 अंक (PIN)",
+          placeholderPin: "••••",
+          hintMobilePin: "गोपनीयता के लिए केवल अंतिम 4 अंक सत्यापित किए जाते हैं।",
+          btnVerify: "विवरण देखें",
+          loginPrivacyNote: "पूर्ण गोपनीयता • मोबाइल नंबर मास्क रहता है",
+          btnLogout: "दूसरा छात्र",
+          errMissingFields: "कृपया छात्र कोड और मोबाइल के अंतिम 4 अंक दोनों दर्ज करें।",
+          errInvalidPin: "कृपया ठीक 4 अंकों का मोबाइल PIN दर्ज करें।",
+          errStudentNotFound: "दिया गया छात्र कोड या मोबाइल के अंतिम 4 अंक मेल नहीं खाए। कृपया पुनः जांचें।",
+          errNetwork: "डेटा लोड करने में समस्या आई। कृपया इंटरनेट कनेक्शन जांचें और दोबारा प्रयास करें।",
+          heroGreeting: "अभिभावक पोर्टल • स्वागत है",
+          heroDueCaption: "वर्तमान कुल बकाया",
+          noDueShort: "कोई बकाया नहीं",
+          tabProfile: "प्रोफ़ाइल",
+          tabFees: "फीस व रसीद",
+          tabExams: "परीक्षा रिपोर्ट",
+          profileSectionTitle: "छात्र प्रोफ़ाइल एवं प्रवेश विवरण",
+          profileSectionSub: "पंजीकृत शैक्षणिक एवं मासिक शुल्क जानकारी",
+          profileActiveText: "सक्रिय छात्र",
+          lblStudentName: "छात्र का नाम",
+          lblFatherName: "पिता का नाम",
+          lblClass: "कक्षा / बैच",
+          lblRollNo: "रोल नंबर",
+          lblMaskedMobile: "पंजीकृत मोबाइल (सुरक्षित)",
+          lblAdmissionDate: "कब से पढ़ता है (प्रवेश तिथि)",
+          lblMonthlyFee: "मासिक फीस दर",
+          perMonth: "/ माह",
+          dueAlertLabel: "बकाया शुल्क अलर्ट (Real-Time Balance)",
+          dueAlertHint: "कृपया समय पर शुल्क जमा करें। आप नीचे दिए गए QR कोड से तुरंत ऑनलाइन भुगतान कर सकते हैं।",
+          paidBadgeLabel: "कोई बकाया नहीं / पूर्ण भुगतान (No Due)",
+          paidBadgeHint: "इस माह तक का पूरा शुल्क जमा हो चुका है। समय पर सहयोग के लिए धन्यवाद।",
+          breakdownTitle: "वित्तीय विवरण (Fee Breakdown)",
+          breakdownSubtitle: "पिछला बकाया, हर महीने की 1 तारीख का ऑटो-बिल और कुल भुगतान",
+          lblPreviousDue: "पिछला बकाया (Previous Due)",
+          lblAutoBilled: "1 तारीख ऑटो-बिल्ड मासिक फीस",
+          lblTotalCharges: "कुल देय राशि",
+          lblTotalPaid: "कुल जमा राशि (Total Paid)",
+          lblNetBalance: "शेष बकाया राशि",
+          monthsSuffix: "माह",
+          historyTitle: "फीस व रसीद इतिहास",
+          historySubtitle: "भुगतान रसीदें एवं मासिक बिल का क्रमवार रिकॉर्ड",
+          entriesCount: "प्रविष्टियाँ",
+          noFeeHistory: "अभी तक कोई फीस या रसीद रिकॉर्ड उपलब्ध नहीं है।",
+          typePaid: "जमा रसीद",
+          typeBill: "मासिक बिल",
+          qrSectionTitle: "सीधा QR कोड भुगतान (Scan & Pay)",
+          qrSectionSub: "UPI / PhonePe / Google Pay / Paytm से तुरंत स्कैन करें",
+          qrInstruction: "इस आधिकारिक कोचिंग QR कोड को किसी भी UPI ऐप से स्कैन करके बकाया शुल्क सीधे जमा करें।",
+          btnZoomQr: "QR कोड बड़ा करके देखें",
+          qrAfterPayNote: "भुगतान के बाद रसीद की पुष्टि हेतु नीचे WhatsApp बटन से स्क्रीनशॉट भेजें।",
+          qrFallbackText: "QR कोड उपलब्ध नहीं है। कृपया कोचिंग कार्यालय से संपर्क करें।",
+          examsSectionTitle: "परीक्षा परिणाम एवं अंक तालिका",
+          examsSectionSub: "विषयवार प्राप्तांक, पूर्णांक और प्रतिशत रिपोर्ट",
+          examsCountLabel: "कुल परीक्षाएँ",
+          examsAvgLabel: "औसत प्रतिशत",
+          noExamsText: "अभी तक कोई परीक्षा परिणाम दर्ज नहीं हुआ है।",
+          examRollPrefix: "रोल नं.",
+          examTotalMarksLabel: "कुल प्राप्तांक / पूर्णांक",
+          subjectCol: "विषय",
+          marksCol: "प्राप्तांक / पूर्णांक",
+          contactWhatsApp: "WhatsApp करें",
+          contactCall: "कॉल करें",
+          contactGroup: "ग्रुप जुड़ें",
+          voiceCardTitle: "AI वॉइस सहायक (ऑफ़लाइन)",
+          voiceStatusReady: "सुनने के लिए 'सुनें' बटन दबाएँ",
+          voiceStatusSpeaking: "बोल रहा है...",
+          voiceStatusStopped: "रोका गया",
+          btnVoicePlay: "सुनें",
+          btnVoiceStop: "रोकें",
+          voiceUnsupported: "इस ब्राउज़र में ऑफ़लाइन वॉइस (Speech Synthesis) समर्थित नहीं है, लेकिन आप ऊपर सारांश पढ़ सकते हैं।"
+        },
+        en: {
+          loadingData: "Securely loading student records...",
+          loginKicker: "Parent Verification",
+          loginTitle: "Sign In to Parent Portal",
+          loginSubtitle: "Enter the 32-character Student Code provided by the institute along with the last 4 digits of the registered mobile number.",
+          labelStudentCode: "Student Code",
+          placeholderCode: "e.g. 8f4a2c91b7e30d65...",
+          hintStudentCode: "Available on your coaching WhatsApp link or fee receipt.",
+          labelMobilePin: "Last 4 Digits of Registered Mobile (PIN)",
+          placeholderPin: "••••",
+          hintMobilePin: "Only the last 4 digits are verified to protect mobile privacy.",
+          btnVerify: "Verify & View Portal",
+          loginPrivacyNote: "Privacy Protected • Mobile stays masked",
+          btnLogout: "Switch Student",
+          errMissingFields: "Please enter both the Student Code and the 4-digit Mobile PIN.",
+          errInvalidPin: "Please enter exactly 4 numeric digits for the PIN.",
+          errStudentNotFound: "Student Code or last 4 digits of mobile did not match. Please double-check and try again.",
+          errNetwork: "Unable to fetch records right now. Please check your internet connection and retry.",
+          heroGreeting: "Parent Portal • Welcome",
+          heroDueCaption: "Current Total Due",
+          noDueShort: "No Due / Paid",
+          tabProfile: "Profile",
+          tabFees: "Fees & QR Pay",
+          tabExams: "Exam Results",
+          profileSectionTitle: "Student Profile & Joining Details",
+          profileSectionSub: "Registered academic and monthly fee information",
+          profileActiveText: "Active Enrollment",
+          lblStudentName: "Student Name",
+          lblFatherName: "Father's Name",
+          lblClass: "Class / Batch",
+          lblRollNo: "Roll Number",
+          lblMaskedMobile: "Registered Mobile (Masked)",
+          lblAdmissionDate: "Studying Since (Admission Date)",
+          lblMonthlyFee: "Monthly Fee Rate",
+          perMonth: "/ month",
+          dueAlertLabel: "Pending Fee Due Alert (Real-Time)",
+          dueAlertHint: "Please clear the due balance on time. You can pay directly using the official QR code provided here.",
+          paidBadgeLabel: "No Due / Paid in Full",
+          paidBadgeHint: "All fees up to this month have been settled. Thank you for your timely payment.",
+          breakdownTitle: "Financial Breakdown",
+          breakdownSubtitle: "Previous due, 1st-of-month auto-billed fees, and total paid",
+          lblPreviousDue: "Previous Due",
+          lblAutoBilled: "1st-of-Month Auto-Billed Fees",
+          lblTotalCharges: "Total Billed Amount",
+          lblTotalPaid: "Total Paid",
+          lblNetBalance: "Net Due Balance",
+          monthsSuffix: "months",
+          historyTitle: "Fee & Receipt History",
+          historySubtitle: "Chronological ledger of payments and monthly auto-bills",
+          entriesCount: "entries",
+          noFeeHistory: "No fee or receipt entries recorded yet.",
+          typePaid: "Paid Receipt",
+          typeBill: "Monthly Bill",
+          qrSectionTitle: "Direct QR Code Payment",
+          qrSectionSub: "Scan immediately via UPI, PhonePe, Google Pay, or Paytm",
+          qrInstruction: "Scan this official institute QR code from any UPI app to pay the student's fee directly.",
+          btnZoomQr: "Enlarge QR Code",
+          qrAfterPayNote: "After paying, tap WhatsApp below to share the payment screenshot for receipt entry.",
+          qrFallbackText: "Payment QR code not uploaded yet. Please contact the coaching office.",
+          examsSectionTitle: "Exam Performance & Report Cards",
+          examsSectionSub: "Subject-wise marks obtained, total marks, and percentage",
+          examsCountLabel: "Total Exams Taken",
+          examsAvgLabel: "Overall Average",
+          noExamsText: "No exam reports have been published yet.",
+          examRollPrefix: "Roll No.",
+          examTotalMarksLabel: "Total Marks (Obtained / Full)",
+          subjectCol: "Subject",
+          marksCol: "Marks",
+          contactWhatsApp: "WhatsApp",
+          contactCall: "Call Now",
+          contactGroup: "Join Group",
+          voiceCardTitle: "Offline AI Voice Assistant",
+          voiceStatusReady: "Tap Play to hear a calm voice summary",
+          voiceStatusSpeaking: "Speaking summary...",
+          voiceStatusStopped: "Playback stopped",
+          btnVoicePlay: "Play",
+          btnVoiceStop: "Stop",
+          voiceUnsupported: "Offline Speech Synthesis is not supported in this browser, but you can read the full summary above."
+        }
+      };
+
+      // =========================================================================
+      // STATE
+      // =========================================================================
+      const state = {
+        lang: localStorage.getItem('cp_portal_lang') === 'en' ? 'en' : 'hi',
+        theme: localStorage.getItem('cp_portal_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+        activeTab: 'profile', // 'profile' | 'fees' | 'exams'
+        coachingSettings: null, // sanitized live coaching_settings (id = 1)
+        portalData: null, // sanitized { coaching_settings, student }
+        voiceOpen: false,
+        isSpeaking: false,
+        voices: []
+      };
+
+      let supabaseClient = null;
+
+      // =========================================================================
+      // UTILITY & PRIVACY HELPERS
+      // =========================================================================
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+      }
+
+      function safeUrl(url, allowDataImage) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (allowDataImage && /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,|data:image\/svg\+xml;charset=UTF-8,/i.test(trimmed)) {
+          return trimmed;
+        }
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.href;
+          }
+        } catch (_) {
+          return '';
+        }
+        return '';
+      }
+
+      function sanitizePhoneDigits(raw) {
+        return String(raw || '').replace(/\D/g, '');
+      }
+
+      function formatWhatsAppUrl(number) {
+        let digits = sanitizePhoneDigits(number);
+        if (!digits) return '#';
+        if (digits.length === 10) digits = '91' + digits;
+        else if (digits.startsWith('0') && digits.length === 11) digits = '91' + digits.slice(1);
+        return 'https://wa.me/' + digits;
+      }
+
+      function formatTelUrl(number) {
+        const digits = sanitizePhoneDigits(number);
+        if (!digits) return '#';
+        return 'tel:' + (digits.length === 10 ? '+91' + digits : '+' + digits);
+      }
+
+      function maskMobile(mobileRaw) {
+        const digits = sanitizePhoneDigits(mobileRaw);
+        if (digits.length >= 4) {
+          return 'XXXXXX' + digits.slice(-4);
+        }
+        return 'XXXXXXXXXX';
+      }
+
+      function formatCurrency(amount) {
+        const num = Number(amount) || 0;
+        return '₹' + Math.round(num).toLocaleString('en-IN');
+      }
+
+      function formatDateReadable(dateStr, lang) {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        if (Number.isNaN(d.getTime())) return String(dateStr);
+        return d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      function countFirstOfMonthBills(admissionDateStr) {
+        if (!admissionDateStr) return 0;
+        const start = new Date(admissionDateStr);
+        if (Number.isNaN(start.getTime())) return 0;
+        const now = new Date();
+        // Count how many 1st-of-month dates fall strictly after admission date up to today
+        let cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+        if (start.getDate() > 1) {
+          cursor = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+        }
+        let count = 0;
+        while (cursor <= now && count < 120) {
+          count += 1;
+          cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+        }
+        return count;
+      }
+
+      // Strictly strips any student photo, teacher photo, teacher name, or full mobile before rendering
+      function sanitizePortalData(rawSettings, rawStudent, extraReceipts, extraExams) {
+        const s = rawSettings || {};
+        const st = rawStudent || {};
+
+        const cleanSettings = {
+          coaching_name: String(s.coaching_name || s.institute_name || s.name || 'Coaching Pro AI').trim(),
+          logo_url: safeUrl(s.logo_url || s.coaching_logo_url || '', true),
+          qr_code_url: safeUrl(s.qr_code_url || s.payment_qr_url || s.upi_qr_url || '', true),
+          whatsapp_number: sanitizePhoneDigits(s.whatsapp_number || s.whatsapp || ''),
+          calling_number: sanitizePhoneDigits(s.calling_number || s.phone || s.mobile || ''),
+          group_link: safeUrl(s.group_link || s.whatsapp_group_link || '', false)
+        };
+
+        const monthlyFee = Number(st.monthly_fee ?? st.monthly_fees ?? 0) || 0;
+        const previousDue = Number(st.previous_due ?? st.old_due ?? 0) || 0;
+        const totalPaid = Number(st.total_paid ?? st.paid_amount ?? 0) || 0;
+
+        let autoBilledMonthsCount = 0;
+        let autoBilledTotal = 0;
+        if (Array.isArray(st.auto_billed_months) && st.auto_billed_months.length > 0) {
+          autoBilledMonthsCount = st.auto_billed_months.length;
+          autoBilledTotal = st.auto_billed_months.reduce((acc, m) => acc + (Number(m.amount) || monthlyFee), 0);
+        } else if (typeof st.auto_billed_total === 'number') {
+          autoBilledTotal = Number(st.auto_billed_total) || 0;
+          autoBilledMonthsCount = monthlyFee > 0 ? Math.round(autoBilledTotal / monthlyFee) : 0;
+        } else {
+          autoBilledMonthsCount = countFirstOfMonthBills(st.admission_date || st.joining_date || st.created_at);
+          autoBilledTotal = autoBilledMonthsCount * monthlyFee;
+        }
+
+        const calculatedTotalBilled = previousDue + autoBilledTotal;
+        const computedDue = typeof st.total_due === 'number'
+          ? Math.max(0, Number(st.total_due))
+          : Math.max(0, calculatedTotalBilled - totalPaid);
+
+        const rawHistory = Array.isArray(extraReceipts) && extraReceipts.length > 0
+          ? extraReceipts
+          : (Array.isArray(st.fee_history) ? st.fee_history : (Array.isArray(st.receipts) ? st.receipts : []));
+
+        const cleanHistory = rawHistory.map((item, idx) => ({
+          id: String(item.receipt_no || item.id || ('TXN-' + (idx + 1))),
+          type: item.type === 'bill' ? 'bill' : 'payment',
+          date: item.date || item.payment_date || item.created_at || '',
+          title_hi: item.title_hi || item.description || (item.type === 'bill' ? 'मासिक शुल्क (ऑटो-बिल)' : ('फीस रसीद #' + (item.receipt_no || item.id || (idx + 1)))),
+          title_en: item.title_en || item.description || (item.type === 'bill' ? 'Monthly Fee (Auto-Bill)' : ('Fee Receipt #' + (item.receipt_no || item.id || (idx + 1)))),
+          mode: String(item.mode || item.payment_mode || (item.type === 'bill' ? 'Auto-Bill' : 'UPI / Cash')),
+          amount: Number(item.amount || item.paid_amount || 0) || 0
+        })).sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+
+        const rawExams = Array.isArray(extraExams) && extraExams.length > 0
+          ? extraExams
+          : (Array.isArray(st.exam_results) ? st.exam_results : (Array.isArray(st.exams) ? st.exams : []));
+
+        const cleanExams = rawExams.map((ex) => {
+          const subjects = Array.isArray(ex.subjects) ? ex.subjects.map((sub) => ({
+            name: String(sub.name || sub.subject || 'Subject'),
+            obtained: Number(sub.obtained ?? sub.marks_obtained ?? sub.marks ?? 0) || 0,
+            total: Number(sub.total ?? sub.total_marks ?? sub.max_marks ?? 100) || 100
+          })) : [];
+
+          const obtainedSum = subjects.length > 0
+            ? subjects.reduce((a, b) => a + b.obtained, 0)
+            : (Number(ex.obtained_marks ?? ex.marks_obtained ?? 0) || 0);
+          const totalSum = subjects.length > 0
+            ? subjects.reduce((a, b) => a + b.total, 0)
+            : (Number(ex.total_marks ?? ex.max_marks ?? 100) || 100);
+          const percentage = totalSum > 0 ? Math.round((obtainedSum / totalSum) * 1000) / 10 : 0;
+
+          return {
+            exam_name: String(ex.exam_name || ex.title || 'Assessment'),
+            exam_date: ex.exam_date || ex.date || '',
+            roll_number: String(ex.roll_number || st.roll_number || '—'),
+            subjects,
+            obtained: obtainedSum,
+            total: totalSum,
+            percentage
+          };
+        }).sort((a, b) => new Date(b.exam_date || 0).getTime() - new Date(a.exam_date || 0).getTime());
+
+        return {
+          coaching_settings: cleanSettings,
+          student: {
+            student_name: String(st.student_name || st.name || 'Student').trim(),
+            father_name: String(st.father_name || st.guardian_name || '—').trim(),
+            class_name: String(st.class_name || st.class || st.batch || '—').trim(),
+            roll_number: String(st.roll_number || st.roll_no || '—').trim(),
+            masked_mobile: maskMobile(st.mobile || st.mobile_number || st.phone || ''),
+            admission_date: st.admission_date || st.joining_date || '',
+            monthly_fee: monthlyFee,
+            previous_due: previousDue,
+            auto_billed_months_count: autoBilledMonthsCount,
+            auto_billed_total: autoBilledTotal,
+            total_billed: calculatedTotalBilled,
+            total_paid: totalPaid,
+            total_due: computedDue,
+            fee_history: cleanHistory,
+            exam_results: cleanExams
+          }
+        };
+      }
+
+      // =========================================================================
+      // SUPABASE LIVE FETCH
+      // =========================================================================
+      function getSupabaseClient() {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          return null;
+        }
+        if (!supabaseClient) {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+        return supabaseClient;
+      }
+
+      function sanitizeSettingsOnly(rawSettings) {
+        const s = rawSettings || {};
+        return {
+          coaching_name: String(s.coaching_name || 'Coaching Pro AI').trim(),
+          logo_url: safeUrl(s.logo_url || '', true),
+          qr_code_url: safeUrl(s.qr_code_url || '', true),
+          whatsapp_number: sanitizePhoneDigits(s.whatsapp_number || ''),
+          calling_number: sanitizePhoneDigits(s.calling_number || ''),
+          group_link: safeUrl(s.group_link || '', false)
+        };
+      }
+
+      async function fetchCoachingSettings() {
+        const client = getSupabaseClient();
+        if (!client) return null;
+        try {
+          const { data, error } = await client
+            .from('coaching_settings')
+            .select('id, coaching_name, logo_url, qr_code_url, whatsapp_number, calling_number, group_link')
+            .eq('id', 1)
+            .maybeSingle();
+
+          if (!error && data) {
+            state.coachingSettings = sanitizeSettingsOnly(data);
+            renderHeaderAndContacts(state.coachingSettings);
+            return state.coachingSettings;
+          }
+        } catch (_) {
+          /* silent fallback to default header title */
+        }
+        return state.coachingSettings;
+      }
+
+      async function fetchLivePortalData(studentCode, pin4) {
+        const client = getSupabaseClient();
+        if (!client) {
+          throw new Error('NETWORK_ERROR');
+        }
+
+        const cleanCode = String(studentCode || '').trim();
+        const cleanPin = sanitizePhoneDigits(pin4).slice(-4);
+
+        // Fetch coaching_settings (id = 1) and student by student_code in parallel
+        const [settingsRes, studentRes] = await Promise.all([
+          client.from('coaching_settings').select('id, coaching_name, logo_url, qr_code_url, whatsapp_number, calling_number, group_link').eq('id', 1).maybeSingle(),
+          client.from('students').select('*').eq('student_code', cleanCode).maybeSingle()
+        ]);
+
+        if (!settingsRes.error && settingsRes.data) {
+          state.coachingSettings = sanitizeSettingsOnly(settingsRes.data);
+          renderHeaderAndContacts(state.coachingSettings);
+        }
+
+        if (studentRes.error) {
+          throw new Error('NETWORK_ERROR');
+        }
+        if (!studentRes.data) {
+          throw new Error('NOT_FOUND');
+        }
+
+        const st = studentRes.data;
+        const storedMobileDigits = sanitizePhoneDigits(st.mobile || st.mobile_number || st.phone || '');
+        if (!storedMobileDigits || storedMobileDigits.slice(-4) !== cleanPin) {
+          throw new Error('NOT_FOUND');
+        }
+
+        // Optionally fetch separate fee receipts / exam results tables if not embedded on students row
+        let extraReceipts = [];
+        let extraExams = [];
+
+        if (!Array.isArray(st.fee_history) && !Array.isArray(st.receipts) && st.id) {
+          try {
+            const feeRes = await client.from('fee_receipts').select('*').eq('student_id', st.id).order('payment_date', { ascending: false });
+            if (!feeRes.error && Array.isArray(feeRes.data)) extraReceipts = feeRes.data;
+          } catch (_) { /* optional table */ }
+        }
+
+        if (!Array.isArray(st.exam_results) && !Array.isArray(st.exams) && st.id) {
+          try {
+            const examRes = await client.from('exam_results').select('*').eq('student_id', st.id).order('exam_date', { ascending: false });
+            if (!examRes.error && Array.isArray(examRes.data)) extraExams = examRes.data;
+          } catch (_) { /* optional table */ }
+        }
+
+        return sanitizePortalData(settingsRes.data || state.coachingSettings || {}, st, extraReceipts, extraExams);
+      }
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const el = {
+        headerLogoImg: document.getElementById('headerLogoImg'),
+        headerLogoFallback: document.getElementById('headerLogoFallback'),
+        headerCoachingName: document.getElementById('headerCoachingName'),
+        btnLangToggle: document.getElementById('btnLangToggle'),
+        btnThemeToggle: document.getElementById('btnThemeToggle'),
+        iconSun: document.getElementById('iconSun'),
+        iconMoon: document.getElementById('iconMoon'),
+        viewLoading: document.getElementById('viewLoading'),
+        loadingText: document.getElementById('loadingText'),
+        viewLogin: document.getElementById('viewLogin'),
+        liveLoginForm: document.getElementById('liveLoginForm'),
+        loginKicker: document.getElementById('loginKicker'),
+        loginTitle: document.getElementById('loginTitle'),
+        loginSubtitle: document.getElementById('loginSubtitle'),
+        labelStudentCode: document.getElementById('labelStudentCode'),
+        inputStudentCode: document.getElementById('inputStudentCode'),
+        hintStudentCode: document.getElementById('hintStudentCode'),
+        labelMobilePin: document.getElementById('labelMobilePin'),
+        inputMobilePin: document.getElementById('inputMobilePin'),
+        hintMobilePin: document.getElementById('hintMobilePin'),
+        loginErrorBox: document.getElementById('loginErrorBox'),
+        btnVerifyLoginText: document.getElementById('btnVerifyLoginText'),
+        loginPrivacyNote: document.getElementById('loginPrivacyNote'),
+        viewDashboard: document.getElementById('viewDashboard'),
+        heroGreeting: document.getElementById('heroGreeting'),
+        heroStudentName: document.getElementById('heroStudentName'),
+        heroStudentMeta: document.getElementById('heroStudentMeta'),
+        btnLogout: document.getElementById('btnLogout'),
+        heroDueCaption: document.getElementById('heroDueCaption'),
+        heroDueValue: document.getElementById('heroDueValue'),
+        tabLabelProfile: document.getElementById('tabLabelProfile'),
+        tabLabelFees: document.getElementById('tabLabelFees'),
+        tabLabelExams: document.getElementById('tabLabelExams'),
+        panelProfile: document.getElementById('panelProfile'),
+        panelFees: document.getElementById('panelFees'),
+        panelExams: document.getElementById('panelExams'),
+        profileSectionTitle: document.getElementById('profileSectionTitle'),
+        profileSectionSub: document.getElementById('profileSectionSub'),
+        profileActiveText: document.getElementById('profileActiveText'),
+        profileDetailsGrid: document.getElementById('profileDetailsGrid'),
+        dueStatusCard: document.getElementById('dueStatusCard'),
+        dueStatusLabel: document.getElementById('dueStatusLabel'),
+        dueStatusAmount: document.getElementById('dueStatusAmount'),
+        dueStatusHint: document.getElementById('dueStatusHint'),
+        dueStatusIconWrap: document.getElementById('dueStatusIconWrap'),
+        breakdownTitle: document.getElementById('breakdownTitle'),
+        breakdownSubtitle: document.getElementById('breakdownSubtitle'),
+        financialBreakdownList: document.getElementById('financialBreakdownList'),
+        historyTitle: document.getElementById('historyTitle'),
+        historySubtitle: document.getElementById('historySubtitle'),
+        historyCountLabel: document.getElementById('historyCountLabel'),
+        feeHistoryList: document.getElementById('feeHistoryList'),
+        qrSectionTitle: document.getElementById('qrSectionTitle'),
+        qrSectionSub: document.getElementById('qrSectionSub'),
+        paymentQrImg: document.getElementById('paymentQrImg'),
+        paymentQrFallback: document.getElementById('paymentQrFallback'),
+        qrFallbackText: document.getElementById('qrFallbackText'),
+        qrPayeeName: document.getElementById('qrPayeeName'),
+        qrInstruction: document.getElementById('qrInstruction'),
+        btnZoomQr: document.getElementById('btnZoomQr'),
+        btnZoomQrText: document.getElementById('btnZoomQrText'),
+        qrAfterPayNote: document.getElementById('qrAfterPayNote'),
+        qrZoomModal: document.getElementById('qrZoomModal'),
+        qrModalTitle: document.getElementById('qrModalTitle'),
+        qrModalImg: document.getElementById('qrModalImg'),
+        qrModalNote: document.getElementById('qrModalNote'),
+        btnCloseQrModal: document.getElementById('btnCloseQrModal'),
+        examsSectionTitle: document.getElementById('examsSectionTitle'),
+        examsSectionSub: document.getElementById('examsSectionSub'),
+        examsCountLabel: document.getElementById('examsCountLabel'),
+        examsCountValue: document.getElementById('examsCountValue'),
+        examsAvgLabel: document.getElementById('examsAvgLabel'),
+        examsAvgValue: document.getElementById('examsAvgValue'),
+        examsGrid: document.getElementById('examsGrid'),
+        stickyContactBar: document.getElementById('stickyContactBar'),
+        contactBarGrid: document.getElementById('contactBarGrid'),
+        linkWhatsApp: document.getElementById('linkWhatsApp'),
+        linkCall: document.getElementById('linkCall'),
+        linkGroup: document.getElementById('linkGroup'),
+        contactWhatsAppText: document.getElementById('contactWhatsAppText'),
+        contactCallText: document.getElementById('contactCallText'),
+        contactGroupText: document.getElementById('contactGroupText'),
+        btnVoiceFab: document.getElementById('btnVoiceFab'),
+        voiceAssistantCard: document.getElementById('voiceAssistantCard'),
+        voiceCardTitle: document.getElementById('voiceCardTitle'),
+        voiceCardStatus: document.getElementById('voiceCardStatus'),
+        voiceWaveIndicator: document.getElementById('voiceWaveIndicator'),
+        voiceSummaryText: document.getElementById('voiceSummaryText'),
+        voiceUnsupportedMsg: document.getElementById('voiceUnsupportedMsg'),
+        btnVoicePlay: document.getElementById('btnVoicePlay'),
+        btnVoicePlayText: document.getElementById('btnVoicePlayText'),
+        btnVoiceStop: document.getElementById('btnVoiceStop'),
+        btnVoiceStopText: document.getElementById('btnVoiceStopText'),
+        btnCloseVoiceCard: document.getElementById('btnCloseVoiceCard')
+      };
+
+      // =========================================================================
+      // THEME & LANGUAGE RENDERING
+      // =========================================================================
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        el.iconSun.classList.toggle('hidden', !isDark);
+        el.iconMoon.classList.toggle('hidden', isDark);
+        localStorage.setItem('cp_portal_theme', state.theme);
+      }
+
+      function applyStaticLabels() {
+        document.documentElement.lang = state.lang;
+        el.btnLangToggle.textContent = state.lang === 'hi' ? 'हिंदी / EN' : 'EN / हिंदी';
+        el.loadingText.textContent = t('loadingData');
+
+        // Login form labels
+        el.loginKicker.textContent = t('loginKicker');
+        el.loginTitle.textContent = t('loginTitle');
+        el.loginSubtitle.textContent = t('loginSubtitle');
+        el.labelStudentCode.textContent = t('labelStudentCode');
+        el.inputStudentCode.placeholder = t('placeholderCode');
+        el.hintStudentCode.textContent = t('hintStudentCode');
+        el.labelMobilePin.textContent = t('labelMobilePin');
+        el.inputMobilePin.placeholder = t('placeholderPin');
+        el.hintMobilePin.textContent = t('hintMobilePin');
+        el.btnVerifyLoginText.textContent = t('btnVerify');
+        el.loginPrivacyNote.textContent = t('loginPrivacyNote');
+        el.btnLogout.textContent = t('btnLogout');
+
+        // Tabs
+        el.tabLabelProfile.textContent = t('tabProfile');
+        el.tabLabelFees.textContent = t('tabFees');
+        el.tabLabelExams.textContent = t('tabExams');
+
+        // Section Headers
+        el.profileSectionTitle.textContent = t('profileSectionTitle');
+        el.profileSectionSub.textContent = t('profileSectionSub');
+        el.profileActiveText.textContent = t('profileActiveText');
+        el.breakdownTitle.textContent = t('breakdownTitle');
+        el.breakdownSubtitle.textContent = t('breakdownSubtitle');
+        el.historyTitle.textContent = t('historyTitle');
+        el.historySubtitle.textContent = t('historySubtitle');
+        el.qrSectionTitle.textContent = t('qrSectionTitle');
+        el.qrSectionSub.textContent = t('qrSectionSub');
+        el.qrInstruction.textContent = t('qrInstruction');
+        el.btnZoomQrText.textContent = t('btnZoomQr');
+        el.qrAfterPayNote.textContent = t('qrAfterPayNote');
+        el.qrFallbackText.textContent = t('qrFallbackText');
+        el.examsSectionTitle.textContent = t('examsSectionTitle');
+        el.examsSectionSub.textContent = t('examsSectionSub');
+        el.examsCountLabel.textContent = t('examsCountLabel');
+        el.examsAvgLabel.textContent = t('examsAvgLabel');
+
+        // Bottom Contact Bar
+        el.contactWhatsAppText.textContent = t('contactWhatsApp');
+        el.contactCallText.textContent = t('contactCall');
+        el.contactGroupText.textContent = t('contactGroup');
+
+        // Voice Card
+        el.voiceCardTitle.textContent = t('voiceCardTitle');
+        el.btnVoicePlayText.textContent = t('btnVoicePlay');
+        el.btnVoiceStopText.textContent = t('btnVoiceStop');
+        el.voiceUnsupportedMsg.textContent = t('voiceUnsupported');
+        if (!state.isSpeaking) {
+          el.voiceCardStatus.textContent = t('voiceStatusReady');
+        }
+      }
+
+      // =========================================================================
+      // DASHBOARD RENDERING (STRICT SAFE DOM CONSTRUCTION)
+      // =========================================================================
+      function renderHeaderAndContacts(settings) {
+        el.headerCoachingName.textContent = settings.coaching_name || 'Coaching Pro AI';
+        document.title = (settings.coaching_name ? settings.coaching_name + ' — ' : '') + 'Parent Portal';
+
+        if (settings.logo_url) {
+          el.headerLogoImg.src = settings.logo_url;
+          el.headerLogoImg.classList.remove('hidden');
+          el.headerLogoFallback.classList.add('hidden');
+          el.headerLogoImg.onerror = function () {
+            el.headerLogoImg.classList.add('hidden');
+            el.headerLogoFallback.classList.remove('hidden');
+          };
+        } else {
+          el.headerLogoImg.classList.add('hidden');
+          el.headerLogoFallback.classList.remove('hidden');
+        }
+
+        // Sticky Bottom Contact Bar: dynamically hide any button whose value is empty or null
+        const hasWhatsApp = Boolean(settings.whatsapp_number);
+        const hasCall = Boolean(settings.calling_number);
+        const hasGroup = Boolean(settings.group_link);
+
+        let visibleCount = 0;
+
+        if (hasWhatsApp) {
+          el.linkWhatsApp.href = formatWhatsAppUrl(settings.whatsapp_number);
+          el.linkWhatsApp.classList.remove('hidden');
+          el.linkWhatsApp.classList.add('flex');
+          visibleCount += 1;
+        } else {
+          el.linkWhatsApp.href = '#';
+          el.linkWhatsApp.classList.add('hidden');
+          el.linkWhatsApp.classList.remove('flex');
+        }
+
+        if (hasCall) {
+          el.linkCall.href = formatTelUrl(settings.calling_number);
+          el.linkCall.classList.remove('hidden');
+          el.linkCall.classList.add('flex');
+          visibleCount += 1;
+        } else {
+          el.linkCall.href = '#';
+          el.linkCall.classList.add('hidden');
+          el.linkCall.classList.remove('flex');
+        }
+
+        if (hasGroup) {
+          el.linkGroup.href = settings.group_link;
+          el.linkGroup.classList.remove('hidden');
+          el.linkGroup.classList.add('flex');
+          visibleCount += 1;
+        } else {
+          el.linkGroup.href = '#';
+          el.linkGroup.classList.add('hidden');
+          el.linkGroup.classList.remove('flex');
+        }
+
+        if (visibleCount === 0) {
+          el.stickyContactBar.classList.add('hidden');
+          el.btnVoiceFab.classList.remove('bottom-20');
+          el.btnVoiceFab.classList.add('bottom-5');
+          el.voiceAssistantCard.classList.remove('bottom-36', 'sm:bottom-36');
+          el.voiceAssistantCard.classList.add('bottom-24');
+        } else {
+          el.stickyContactBar.classList.remove('hidden');
+          el.contactBarGrid.className = 'max-w-5xl mx-auto px-3 pt-2 grid gap-2 ' +
+            (visibleCount === 1 ? 'grid-cols-1' : (visibleCount === 2 ? 'grid-cols-2' : 'grid-cols-3'));
+          el.btnVoiceFab.classList.remove('bottom-5');
+          el.btnVoiceFab.classList.add('bottom-20');
+          el.voiceAssistantCard.classList.remove('bottom-24');
+          el.voiceAssistantCard.classList.add('bottom-36', 'sm:bottom-36');
+        }
+      }
+
+      function renderProfileTab(student) {
+        const items = [
+          { label: t('lblStudentName'), value: student.student_name, mono: false },
+          { label: t('lblFatherName'), value: student.father_name, mono: false },
+          { label: t('lblClass'), value: student.class_name, mono: false },
+          { label: t('lblRollNo'), value: student.roll_number, mono: true },
+          { label: t('lblMaskedMobile'), value: student.masked_mobile, mono: true },
+          { label: t('lblAdmissionDate'), value: formatDateReadable(student.admission_date, state.lang), mono: false },
+          { label: t('lblMonthlyFee'), value: formatCurrency(student.monthly_fee) + ' ' + t('perMonth'), mono: true, accent: true }
+        ];
+
+        el.profileDetailsGrid.textContent = '';
+        items.forEach((item, idx) => {
+          const cell = document.createElement('div');
+          cell.className = 'px-5 py-4 sm:border-b border-slate-100 dark:border-slate-800' + (idx % 2 === 0 ? ' sm:border-r' : '');
+
+          const dt = document.createElement('dt');
+          dt.className = 'text-xs font-medium text-slate-500 dark:text-slate-400';
+          dt.textContent = item.label;
+
+          const dd = document.createElement('dd');
+          dd.className = 'mt-1 text-sm sm:text-base font-semibold ' +
+            (item.accent ? 'text-royal-900 dark:text-gold-400 font-bold ' : 'text-slate-900 dark:text-white ') +
+            (item.mono ? 'font-mono tabular-nums' : '');
+          dd.textContent = item.value;
+
+          cell.appendChild(dt);
+          cell.appendChild(dd);
+          el.profileDetailsGrid.appendChild(cell);
+        });
+      }
+
+      function renderFeesTab(student, settings) {
+        const hasDue = student.total_due > 0;
+
+        // Real-time Total Due Balance Card
+        if (hasDue) {
+          el.dueStatusCard.className = 'rounded-2xl p-5 sm:p-6 border bg-red-50 border-red-200 text-red-950 dark:bg-red-950/35 dark:border-red-900/80 dark:text-red-50';
+          el.dueStatusLabel.className = 'text-xs font-bold text-red-700 dark:text-red-300';
+          el.dueStatusLabel.textContent = t('dueAlertLabel');
+          el.dueStatusAmount.className = 'text-3xl sm:text-4xl font-extrabold font-mono tabular-nums mt-1.5 text-red-700 dark:text-red-300';
+          el.dueStatusAmount.textContent = formatCurrency(student.total_due);
+          el.dueStatusHint.className = 'text-xs sm:text-sm mt-2 leading-relaxed text-red-800/90 dark:text-red-200/85';
+          el.dueStatusHint.textContent = t('dueAlertHint');
+          el.dueStatusIconWrap.className = 'w-11 h-11 rounded-xl bg-red-100 dark:bg-red-900/60 text-red-700 dark:text-red-300 flex items-center justify-center shrink-0';
+          el.dueStatusIconWrap.innerHTML = '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+        } else {
+          el.dueStatusCard.className = 'rounded-2xl p-5 sm:p-6 border bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/35 dark:border-emerald-900/80 dark:text-emerald-50';
+          el.dueStatusLabel.className = 'text-xs font-bold text-emerald-700 dark:text-emerald-300';
+          el.dueStatusLabel.textContent = t('paidBadgeLabel');
+          el.dueStatusAmount.className = 'text-3xl sm:text-4xl font-extrabold font-mono tabular-nums mt-1.5 text-emerald-700 dark:text-emerald-300';
+          el.dueStatusAmount.textContent = formatCurrency(0);
+          el.dueStatusHint.className = 'text-xs sm:text-sm mt-2 leading-relaxed text-emerald-800/90 dark:text-emerald-200/85';
+          el.dueStatusHint.textContent = t('paidBadgeHint');
+          el.dueStatusIconWrap.className = 'w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0';
+          el.dueStatusIconWrap.innerHTML = '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+        }
+
+        // Financial Breakdown rows
+        const rows = [
+          {
+            label: t('lblPreviousDue'),
+            sub: '',
+            amount: formatCurrency(student.previous_due),
+            cls: 'text-slate-900 dark:text-white'
+          },
+          {
+            label: t('lblAutoBilled'),
+            sub: student.auto_billed_months_count + ' ' + t('monthsSuffix') + ' × ' + formatCurrency(student.monthly_fee),
+            amount: formatCurrency(student.auto_billed_total),
+            cls: 'text-slate-900 dark:text-white'
+          },
+          {
+            label: t('lblTotalPaid'),
+            sub: '',
+            amount: '− ' + formatCurrency(student.total_paid),
+            cls: 'text-emerald-700 dark:text-emerald-400'
+          },
+          {
+            label: t('lblNetBalance'),
+            sub: '',
+            amount: formatCurrency(student.total_due),
+            cls: hasDue ? 'text-red-700 dark:text-red-400 font-extrabold' : 'text-emerald-700 dark:text-emerald-400 font-extrabold',
+            highlight: true
+          }
+        ];
+
+        el.financialBreakdownList.textContent = '';
+        rows.forEach((row) => {
+          const div = document.createElement('div');
+          div.className = 'px-5 py-3.5 flex items-center justify-between gap-3 ' + (row.highlight ? 'bg-slate-50/80 dark:bg-slate-800/40' : '');
+
+          const left = document.createElement('div');
+          const lbl = document.createElement('p');
+          lbl.className = 'text-sm ' + (row.highlight ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-200');
+          lbl.textContent = row.label;
+          left.appendChild(lbl);
+
+          if (row.sub) {
+            const sub = document.createElement('p');
+            sub.className = 'text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5';
+            sub.textContent = row.sub;
+            left.appendChild(sub);
+          }
+
+          const val = document.createElement('span');
+          val.className = 'text-sm sm:text-base font-mono tabular-nums font-bold shrink-0 ' + row.cls;
+          val.textContent = row.amount;
+
+          div.appendChild(left);
+          div.appendChild(val);
+          el.financialBreakdownList.appendChild(div);
+        });
+
+        // Chronological Fee & Receipt History
+        const history = student.fee_history || [];
+        el.historyCountLabel.textContent = history.length + ' ' + t('entriesCount');
+        el.feeHistoryList.textContent = '';
+
+        if (history.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400';
+          empty.textContent = t('noFeeHistory');
+          el.feeHistoryList.appendChild(empty);
+        } else {
+          history.forEach((item) => {
+            const isPayment = item.type === 'payment';
+            const row = document.createElement('div');
+            row.className = 'px-5 py-3.5 flex items-center justify-between gap-3';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0';
+
+            const title = document.createElement('p');
+            title.className = 'text-sm font-semibold text-slate-900 dark:text-white truncate';
+            title.textContent = state.lang === 'hi' ? item.title_hi : item.title_en;
+
+            const meta = document.createElement('p');
+            meta.className = 'text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums';
+            meta.textContent = [
+              formatDateReadable(item.date, state.lang),
+              isPayment ? t('typePaid') : t('typeBill'),
+              item.mode
+            ].filter(Boolean).join(' · ');
+
+            left.appendChild(title);
+            left.appendChild(meta);
+
+            const amt = document.createElement('span');
+            amt.className = 'text-sm font-mono tabular-nums font-bold shrink-0 ' +
+              (isPayment ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300');
+            amt.textContent = (isPayment ? '− ' : '+ ') + formatCurrency(item.amount);
+
+            row.appendChild(left);
+            row.appendChild(amt);
+            el.feeHistoryList.appendChild(row);
+          });
+        }
+
+        // Direct QR Code Payment Section
+        el.qrPayeeName.textContent = settings.coaching_name;
+        if (settings.qr_code_url) {
+          el.paymentQrImg.src = settings.qr_code_url;
+          el.paymentQrImg.classList.remove('hidden');
+          el.paymentQrFallback.classList.add('hidden');
+          el.paymentQrFallback.classList.remove('flex');
+          el.btnZoomQr.classList.remove('hidden');
+          el.paymentQrImg.onerror = function () {
+            el.paymentQrImg.classList.add('hidden');
+            el.paymentQrFallback.classList.remove('hidden');
+            el.paymentQrFallback.classList.add('flex');
+            el.btnZoomQr.classList.add('hidden');
+          };
+        } else {
+          el.paymentQrImg.classList.add('hidden');
+          el.paymentQrFallback.classList.remove('hidden');
+          el.paymentQrFallback.classList.add('flex');
+          el.btnZoomQr.classList.add('hidden');
+        }
+      }
+
+      function renderExamsTab(student) {
+        const exams = student.exam_results || [];
+        el.examsCountValue.textContent = String(exams.length);
+
+        const avgPct = exams.length > 0
+          ? (exams.reduce((sum, e) => sum + (Number(e.percentage) || 0), 0) / exams.length).toFixed(1) + '%'
+          : '—';
+        el.examsAvgValue.textContent = avgPct;
+
+        el.examsGrid.textContent = '';
+
+        if (exams.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'lg:col-span-2 bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-500 dark:text-slate-400';
+          empty.textContent = t('noExamsText');
+          el.examsGrid.appendChild(empty);
+          return;
+        }
+
+        exams.forEach((exam) => {
+          const card = document.createElement('article');
+          card.className = 'bg-white dark:bg-[#0F1B33] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col';
+
+          // Exam Header
+          const header = document.createElement('div');
+          header.className = 'px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'min-w-0';
+
+          const h4 = document.createElement('h4');
+          h4.className = 'text-base font-bold text-slate-900 dark:text-white leading-snug';
+          h4.textContent = exam.exam_name;
+
+          const meta = document.createElement('p');
+          meta.className = 'text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums';
+          meta.textContent = formatDateReadable(exam.exam_date, state.lang) + ' · ' + t('examRollPrefix') + ' ' + exam.roll_number;
+
+          titleWrap.appendChild(h4);
+          titleWrap.appendChild(meta);
+
+          const pctColor = exam.percentage >= 75
+            ? 'text-emerald-700 dark:text-emerald-400'
+            : (exam.percentage >= 50 ? 'text-gold-600 dark:text-gold-400' : 'text-red-700 dark:text-red-400');
+
+          const pctEl = document.createElement('div');
+          pctEl.className = 'text-right shrink-0';
+          const pctNum = document.createElement('span');
+          pctNum.className = 'text-xl font-extrabold font-mono tabular-nums ' + pctColor;
+          pctNum.textContent = exam.percentage.toFixed(1) + '%';
+          pctEl.appendChild(pctNum);
+
+          header.appendChild(titleWrap);
+          header.appendChild(pctEl);
+          card.appendChild(header);
+
+          // Multi-Subjects Table
+          const body = document.createElement('div');
+          body.className = 'px-5 py-3 flex-1 divide-y divide-slate-100 dark:divide-slate-800/80';
+
+          if (exam.subjects && exam.subjects.length > 0) {
+            exam.subjects.forEach((sub) => {
+              const subRow = document.createElement('div');
+              subRow.className = 'py-2.5 space-y-1.5';
+
+              const line = document.createElement('div');
+              line.className = 'flex items-center justify-between gap-2 text-sm';
+
+              const name = document.createElement('span');
+              name.className = 'font-medium text-slate-800 dark:text-slate-200 truncate';
+              name.textContent = sub.name;
+
+              const score = document.createElement('span');
+              score.className = 'font-mono tabular-nums font-semibold text-slate-900 dark:text-white shrink-0';
+              score.textContent = sub.obtained + ' / ' + sub.total;
+
+              line.appendChild(name);
+              line.appendChild(score);
+
+              const track = document.createElement('div');
+              track.className = 'h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden';
+
+              const fill = document.createElement('div');
+              const subPct = sub.total > 0 ? Math.min(100, Math.max(0, (sub.obtained / sub.total) * 100)) : 0;
+              fill.className = 'h-full rounded-full bg-[#1E3A8A] dark:bg-gold-500';
+              fill.style.width = subPct + '%';
+
+              track.appendChild(fill);
+              subRow.appendChild(line);
+              subRow.appendChild(track);
+              body.appendChild(subRow);
+            });
+          }
+
+          card.appendChild(body);
+
+          // Total Marks Footer
+          const foot = document.createElement('div');
+          foot.className = 'px-5 py-3.5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2';
+
+          const footLbl = document.createElement('span');
+          footLbl.className = 'text-xs font-semibold text-slate-600 dark:text-slate-300';
+          footLbl.textContent = t('examTotalMarksLabel');
+
+          const footVal = document.createElement('span');
+          footVal.className = 'text-sm font-extrabold font-mono tabular-nums text-royal-900 dark:text-gold-400';
+          footVal.textContent = exam.obtained + ' / ' + exam.total;
+
+          foot.appendChild(footLbl);
+          foot.appendChild(footVal);
+          card.appendChild(foot);
+
+          el.examsGrid.appendChild(card);
+        });
+      }
+
+      function renderDashboard() {
+        if (!state.portalData) return;
+        const { coaching_settings, student } = state.portalData;
+
+        renderHeaderAndContacts(coaching_settings);
+
+        // Hero Student Strip
+        el.heroGreeting.textContent = t('heroGreeting');
+        el.heroStudentName.textContent = student.student_name;
+        el.heroStudentMeta.textContent = student.class_name + ' · ' + t('lblRollNo') + ': ' + student.roll_number + ' · ' + student.masked_mobile;
+        el.heroDueCaption.textContent = t('heroDueCaption');
+        if (student.total_due > 0) {
+          el.heroDueValue.textContent = formatCurrency(student.total_due);
+          el.heroDueValue.className = 'text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-amber-300';
+        } else {
+          el.heroDueValue.textContent = t('noDueShort');
+          el.heroDueValue.className = 'text-lg sm:text-xl font-bold text-emerald-300';
+        }
+
+        renderProfileTab(student);
+        renderFeesTab(student, coaching_settings);
+        renderExamsTab(student);
+        updateActiveTabUI();
+        updateVoiceSummaryText();
+      }
+
+      function updateActiveTabUI() {
+        const tabs = [
+          { id: 'profile', btn: document.getElementById('tabBtnProfile'), panel: el.panelProfile },
+          { id: 'fees', btn: document.getElementById('tabBtnFees'), panel: el.panelFees },
+          { id: 'exams', btn: document.getElementById('tabBtnExams'), panel: el.panelExams }
+        ];
+
+        tabs.forEach((tab) => {
+          const isActive = state.activeTab === tab.id;
+          tab.btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          tab.panel.classList.toggle('hidden', !isActive);
+
+          if (isActive) {
+            tab.btn.className = 'tab-btn min-h-[52px] px-2.5 sm:px-4 py-2.5 rounded-xl border border-[#0F2A6B] dark:border-gold-500 bg-[#0F2A6B] dark:bg-gold-500 text-white dark:text-[#08183F] text-xs sm:text-sm font-bold shadow-sm transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500';
+          } else {
+            tab.btn.className = 'tab-btn min-h-[52px] px-2.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F1B33] text-slate-700 dark:text-slate-300 hover:border-royal-700/40 dark:hover:border-gold-500/40 text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500';
+          }
+        });
+      }
+
+      function showView(viewName) {
+        el.viewLoading.classList.toggle('hidden', viewName !== 'loading');
+        el.viewLogin.classList.toggle('hidden', viewName !== 'login');
+        el.viewDashboard.classList.toggle('hidden', viewName !== 'dashboard');
+
+        const showVoiceFab = viewName === 'dashboard';
+        el.btnVoiceFab.classList.toggle('hidden', !showVoiceFab);
+        if (!showVoiceFab) {
+          closeVoiceCard();
+        }
+      }
+
+      // =========================================================================
+      // OFFLINE CALM HUMAN-LIKE AI VOICE ASSISTANT (window.speechSynthesis)
+      // =========================================================================
+      function buildVoiceSummaryScript() {
+        if (!state.portalData) return '';
+        const { coaching_settings, student } = state.portalData;
+        const latestExam = (student.exam_results && student.exam_results.length > 0) ? student.exam_results[0] : null;
+        const joinedDate = formatDateReadable(student.admission_date, state.lang);
+
+        if (state.lang === 'hi') {
+          const feeLine = student.total_due > 0
+            ? `फीस की बात करें तो, अब तक ${student.total_paid} रुपये जमा हो चुके हैं, और वर्तमान में कुल ${student.total_due} रुपये बकाया हैं। आप फीस टैब में दिए गए क्यू आर कोड से आसानी से भुगतान कर सकते हैं।`
+            : `फीस की स्थिति बहुत अच्छी है। इस महीने तक कुल ${student.total_paid} रुपये जमा हो चुके हैं, और अभी कोई भी फीस बकाया नहीं है।`;
+
+          const examLine = latestExam
+            ? `हाल की परीक्षा, ${latestExam.exam_name} में, ${student.student_name} ने ${latestExam.total} में से ${latestExam.obtained} अंक, यानी ${latestExam.percentage} प्रतिशत हासिल किए हैं।`
+            : `अभी तक कोई परीक्षा परिणाम दर्ज नहीं किया गया है।`;
+
+          return `नमस्ते अभिभावक जी। ${coaching_settings.coaching_name} में आपका स्वागत है। छात्र ${student.student_name}, कक्षा ${student.class_name}, यहाँ ${joinedDate} से नियमित रूप से पढ़ाई कर रहे हैं। ${feeLine} ${examLine} धन्यवाद।`;
+        } else {
+          const feeLine = student.total_due > 0
+            ? `Regarding fees, ${student.total_paid} rupees have been paid so far, and the current pending due balance is ${student.total_due} rupees. You can settle this conveniently using the QR code in the Fees tab.`
+            : `Your fee status is completely clear. A total of ${student.total_paid} rupees has been paid, and there is no pending due balance.`;
+
+          const examLine = latestExam
+            ? `In the latest assessment, ${latestExam.exam_name}, ${student.student_name} scored ${latestExam.obtained} out of ${latestExam.total} marks, achieving ${latestExam.percentage} percent.`
+            : `No exam results have been recorded yet.`;
+
+          return `Hello parent. Welcome to ${coaching_settings.coaching_name}. ${student.student_name}, from ${student.class_name}, has been studying with us since ${joinedDate}. ${feeLine} ${examLine} Thank you.`;
+        }
+      }
+
+      function updateVoiceSummaryText() {
+        el.voiceSummaryText.textContent = buildVoiceSummaryScript();
+      }
+
+      function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        state.voices = window.speechSynthesis.getVoices() || [];
+      }
+
+      function pickNaturalVoice(langCode) {
+        const voices = state.voices.length ? state.voices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+        if (!voices.length) return null;
+
+        if (langCode === 'hi') {
+          return (
+            voices.find((v) => /google/i.test(v.name) && /^hi(-|_)?IN/i.test(v.lang)) ||
+            voices.find((v) => /swara|lekha|kalpana|madhur|natural|neural/i.test(v.name) && /^hi/i.test(v.lang)) ||
+            voices.find((v) => /^hi(-|_)?IN/i.test(v.lang)) ||
+            voices.find((v) => /^hi/i.test(v.lang)) ||
+            voices.find((v) => /^en(-|_)?IN/i.test(v.lang)) ||
+            null
+          );
+        }
+
+        return (
+          voices.find((v) => /google/i.test(v.name) && /^en(-|_)?IN/i.test(v.lang)) ||
+          voices.find((v) => /neerja|heera|rishi|veena|natural|neural/i.test(v.name) && /^en/i.test(v.lang)) ||
+          voices.find((v) => /^en(-|_)?IN/i.test(v.lang)) ||
+          voices.find((v) => /google/i.test(v.name) && /^en/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          null
+        );
+      }
+
+      function setSpeakingVisual(speaking) {
+        state.isSpeaking = speaking;
+        el.voiceWaveIndicator.classList.toggle('hidden', !speaking);
+        el.voiceWaveIndicator.classList.toggle('flex', speaking);
+        el.voiceCardStatus.textContent = speaking ? t('voiceStatusSpeaking') : t('voiceStatusReady');
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        setSpeakingVisual(false);
+      }
+
+      function playCalmSpeech() {
+        if (!('speechSynthesis' in window)) {
+          el.voiceUnsupportedMsg.classList.remove('hidden');
+          return;
+        }
+        el.voiceUnsupportedMsg.classList.add('hidden');
+        stopSpeech();
+
+        const fullScript = buildVoiceSummaryScript();
+        if (!fullScript) return;
+
+        // Split into natural sentence clauses for calm human-like breathing pauses
+        const sentences = fullScript
+          .split(/(?<=[।.!?])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const selectedVoice = pickNaturalVoice(state.lang);
+        let idx = 0;
+
+        function speakNext() {
+          if (idx >= sentences.length) {
+            setSpeakingVisual(false);
+            return;
+          }
+          const utterance = new SpeechSynthesisUtterance(sentences[idx]);
+          utterance.lang = state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+          if (selectedVoice) utterance.voice = selectedVoice;
+          utterance.rate = 0.86;
+          utterance.pitch = 1.02;
+          utterance.volume = 1.0;
+
+          utterance.onstart = function () {
+            setSpeakingVisual(true);
+          };
+          utterance.onend = function () {
+            idx += 1;
+            if (idx < sentences.length) {
+              setTimeout(speakNext, 260);
+            } else {
+              setSpeakingVisual(false);
+            }
+          };
+          utterance.onerror = function () {
+            setSpeakingVisual(false);
+          };
+
+          window.speechSynthesis.speak(utterance);
+        }
+
+        setSpeakingVisual(true);
+        speakNext();
+      }
+
+      function openVoiceCard() {
+        state.voiceOpen = true;
+        updateVoiceSummaryText();
+        el.voiceAssistantCard.classList.remove('hidden');
+        el.btnVoiceFab.setAttribute('aria-expanded', 'true');
+        if (!('speechSynthesis' in window)) {
+          el.voiceUnsupportedMsg.classList.remove('hidden');
+        } else {
+          el.voiceUnsupportedMsg.classList.add('hidden');
+        }
+      }
+
+      function closeVoiceCard() {
+        stopSpeech();
+        state.voiceOpen = false;
+        el.voiceAssistantCard.classList.add('hidden');
+        el.btnVoiceFab.setAttribute('aria-expanded', 'false');
+      }
+
+      // =========================================================================
+      // LIVE VERIFICATION & LOGIN FLOW
+      // =========================================================================
+      function openLoginView(prefillCode, clearError) {
+        stopSpeech();
+        if (clearError !== false) {
+          el.loginErrorBox.classList.add('hidden');
+        }
+        if (typeof prefillCode === 'string') {
+          el.inputStudentCode.value = prefillCode;
+        }
+        showView('login');
+      }
+
+      async function handleLiveVerification(code, pin) {
+        el.loginErrorBox.classList.add('hidden');
+
+        const cleanCode = String(code || '').trim();
+        const cleanPin = sanitizePhoneDigits(pin);
+
+        if (!cleanCode || !cleanPin) {
+          showView('login');
+          showLoginError(t('errMissingFields'));
+          return;
+        }
+        if (cleanPin.length !== 4) {
+          showView('login');
+          showLoginError(t('errInvalidPin'));
+          return;
+        }
+
+        showView('loading');
+
+        try {
+          const data = await fetchLivePortalData(cleanCode, cleanPin);
+          state.portalData = data;
+          renderDashboard();
+          showView('dashboard');
+        } catch (err) {
+          showView('login');
+          if (err && err.message === 'NOT_FOUND') {
+            showLoginError(t('errStudentNotFound'));
+          } else {
+            showLoginError(t('errNetwork'));
+          }
+        }
+      }
+
+      function showLoginError(message) {
+        el.loginErrorBox.textContent = message;
+        el.loginErrorBox.classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      el.btnLogout.addEventListener('click', function () {
+        state.portalData = null;
+        el.inputMobilePin.value = '';
+        openLoginView('', true);
+      });
+
+      el.btnLangToggle.addEventListener('click', function () {
+        stopSpeech();
+        state.lang = state.lang === 'hi' ? 'en' : 'hi';
+        localStorage.setItem('cp_portal_lang', state.lang);
+        applyStaticLabels();
+        if (state.portalData) {
+          renderDashboard();
+        }
+      });
+
+      el.btnThemeToggle.addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeTab = btn.getAttribute('data-tab') || 'profile';
+          updateActiveTabUI();
+        });
+      });
+
+      el.liveLoginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        handleLiveVerification(el.inputStudentCode.value, el.inputMobilePin.value);
+      });
+
+      // QR Zoom Modal
+      el.btnZoomQr.addEventListener('click', function () {
+        if (!state.portalData || !state.portalData.coaching_settings.qr_code_url) return;
+        el.qrModalTitle.textContent = state.portalData.coaching_settings.coaching_name;
+        el.qrModalImg.src = state.portalData.coaching_settings.qr_code_url;
+        el.qrModalNote.textContent = t('qrInstruction');
+        el.qrZoomModal.classList.remove('hidden');
+        el.qrZoomModal.classList.add('flex');
+      });
+
+      function closeQrModal() {
+        el.qrZoomModal.classList.add('hidden');
+        el.qrZoomModal.classList.remove('flex');
+      }
+
+      el.btnCloseQrModal.addEventListener('click', closeQrModal);
+      el.qrZoomModal.addEventListener('click', function (e) {
+        if (e.target === el.qrZoomModal) closeQrModal();
+      });
+
+      // Voice Assistant Controls
+      el.btnVoiceFab.addEventListener('click', function () {
+        if (state.voiceOpen) {
+          closeVoiceCard();
+        } else {
+          openVoiceCard();
+        }
+      });
+
+      el.btnCloseVoiceCard.addEventListener('click', closeVoiceCard);
+      el.btnVoicePlay.addEventListener('click', playCalmSpeech);
+      el.btnVoiceStop.addEventListener('click', function () {
+        stopSpeech();
+        el.voiceCardStatus.textContent = t('voiceStatusStopped');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeQrModal();
+          if (state.voiceOpen) closeVoiceCard();
+        }
+      });
+
+      window.addEventListener('beforeunload', stopSpeech);
+
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      // =========================================================================
+      // INITIAL BOOTSTRAP (100% LIVE SUPABASE)
+      // =========================================================================
+      async function init() {
+        applyTheme();
+        applyStaticLabels();
+
+        // Always fetch live coaching branding & contact links from coaching_settings (id = 1)
+        const settingsPromise = fetchCoachingSettings();
+
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = (params.get('code') || '').trim();
+        const urlPin = sanitizePhoneDigits(params.get('pin') || '');
+
+        if (urlCode && urlPin.length === 4) {
+          el.inputStudentCode.value = urlCode;
+          el.inputMobilePin.value = urlPin;
+          await handleLiveVerification(urlCode, urlPin);
+        } else {
+          await settingsPromise;
+          if (urlCode) {
+            openLoginView(urlCode, true);
+            el.inputMobilePin.focus();
+          } else {
+            openLoginView('', true);
+          }
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
