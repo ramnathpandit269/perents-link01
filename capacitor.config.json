@@ -1,0 +1,9 @@
+{
+  "appId": "com.perents.link01",
+  "appName": "perents link",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
